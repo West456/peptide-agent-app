@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Peptid",
+    "synonyms": [
+      "Peptid-Repository - Forschungsdatenbank | Peptides Lab Source"
+    ],
+    "sequence": "PCAC",
+    "length": 4,
+    "formula": "C16H24N4O4",
+    "molecularWeight": 392.12,
+    "category": "Tissue Repair & Healing",
+    "indication": "Gewebereparatur, Sehnen- & Wundheilung, Entzündungshemmung",
+    "dosage": "6G (aus Webseitentext extrahiert)",
+    "bioactivity": "Peptid-RepositoryZugriff auf validierte Forschungsdaten, Sequenzen und Stoffwechselwege für synthetisierte Moleküle.All CategoriesHealingCognitiveMetabolicCosmeticHormonalOtherIndex: 76 ErgebnisseBPC-157Ein 15 Aminosäuren umfassendes Peptid, abgeleitet von Magen-BPC-Protein. Wird...",
+    "halfLife": "Extracted from source",
+    "isoelectricPoint": 6,
+    "netCharge": 0,
+    "sourceUrl": "https://peptideslabsource.com/de/library",
+    "confidence": 98,
+    "status": "Felo Web Extracted",
+    "id": "PEP-001",
+    "scrapedAt": "2026-08-07T15:39:07.955Z"
+  }
+]

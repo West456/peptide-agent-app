@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peptid-Agent & Datenbank | Mistral & Felo AI</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Mistral & Felo AI Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Navigation Header -->
+  <header class="app-header">
+    <div class="brand-container">
+      <div class="brand-logo">M</div>
+      <div class="brand-title">Mistral <span>& Felo AI Peptide Agent</span></div>
+    </div>
+
+    <div class="header-status">
+      <div class="status-badge felo-badge">
+        <div class="pulse-dot"></div>
+        <span id="agent-status-text">Indikation & Dosierung Extraktion Aktiv</span>
+      </div>
+
+      <div class="stats-summary">
+        <div>Einträge: <strong id="stat-total-count">0</strong></div>
+        <div>Durchschnitt MW: <strong id="stat-avg-mw">0 Da</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="app-container">
+
+    <!-- Sidebar / Agent Controls -->
+    <aside class="sidebar-panel">
+
+      <!-- Mode Switcher Tabs -->
+      <div class="tab-switcher">
+        <button class="tab-btn active" id="tab-scraper" onclick="switchTab('scraper')">
+          <i class="fa-solid fa-spider"></i> Web Scraper
+        </button>
+        <button class="tab-btn" id="tab-felo" onclick="switchTab('felo')">
+          <i class="fa-solid fa-bolt"></i> Felo Web Fetch
+        </button>
+        <button class="tab-btn" id="tab-mindmap" onclick="switchTab('mindmap')">
+          <i class="fa-solid fa-brain"></i> Mindmap
+        </button>
+      </div>
+
+      <!-- Tab 1: Web Scraper Card -->
+      <div id="panel-scraper" class="card tab-panel active">
+        <div class="card-title">
+          <i class="fa-solid fa-spider"></i> Web Scraper Agent Engine
+        </div>
+
+        <div class="agent-input-group">
+          <label class="input-label">Ziel-Webseite URL / Domain</label>
+          <input type="text" id="target-url-input" class="styled-input" placeholder="https://en.wikipedia.org/wiki/BPC-157" value="https://en.wikipedia.org/wiki/BPC-157">
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="input-label">Modus</label>
+              <select id="scrape-mode" class="styled-select">
+                <option value="single">Komplette Einzelseite</option>
+                <option value="deep">Deep Site Crawl (3 Ebenen)</option>
+              </select>
+            </div>
+            <div>
+              <label class="input-label">Auto-Speichern</label>
+              <select id="scrape-autosave" class="styled-select">
+                <option value="true">Ja (In Datenbank)</option>
+                <option value="false">Nein (Nur Vorschau)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="input-label">Schnell-Vorlagen (Presets)</label>
+            <div class="preset-chips">
+              <div class="chip" onclick="setPresetUrl('https://en.wikipedia.org/wiki/BPC-157')">Wikipedia: BPC-157</div>
+              <div class="chip" onclick="setPresetUrl('https://en.wikipedia.org/wiki/Semaglutide')">Wikipedia: Semaglutide</div>
+              <div class="chip" onclick="setPresetUrl('https://pubchem.ncbi.nlm.nih.gov/compound/162326790')">PubChem: Tirzepatide</div>
+              <div class="chip" onclick="setPresetUrl('https://uniprot.org/uniprotkb/P01178')">UniProt: Oxytocin</div>
+            </div>
+          </div>
+
+          <button id="btn-start-scrape" class="btn-primary" onclick="startScrapeProcess()">
+            <i class="fa-solid fa-bolt"></i> Webseite komplett scannen
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Felo Web Fetch & Full Page Reader Card -->
+      <div id="panel-felo" class="card tab-panel">
+        <div class="card-title" style="color: var(--felo-cyan);">
+          <i class="fa-solid fa-globe"></i> Felo Webseiten-Komplettausleser
+        </div>
+
+        <div class="agent-input-group">
+          <label class="input-label">Komplette Webseite auslesen (Inkl. Anwendungsgebiet & Dosierung)</label>
+          <input type="text" id="felo-url-input" class="styled-input" placeholder="https://en.wikipedia.org/wiki/Selank" value="https://en.wikipedia.org/wiki/Selank">
+
+          <div>
+            <label class="input-label">Schnell-Auswahl Webseiten</label>
+            <div class="preset-chips">
+              <div class="chip felo-chip" onclick="setFeloUrl('https://en.wikipedia.org/wiki/Selank')">Wiki: Selank</div>
+              <div class="chip felo-chip" onclick="setFeloUrl('https://en.wikipedia.org/wiki/Epitalon')">Wiki: Epitalon</div>
+              <div class="chip felo-chip" onclick="setFeloUrl('https://pubchem.ncbi.nlm.nih.gov/compound/11766200')">PubChem: Selank CID</div>
+            </div>
+          </div>
+
+          <button id="btn-felo-fetch" class="btn-felo" onclick="startFeloPageFetch()">
+            <i class="fa-solid fa-file-import"></i> ⚡ Felo AI: Alle Daten, Indikation & Dosierung Auslesen
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Felo Mindmap Control Card -->
+      <div id="panel-mindmap" class="card tab-panel">
+        <div class="card-title" style="color: #a855f7;">
+          <i class="fa-solid fa-brain"></i> Felo Mindmap Generierung
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+          Erstelle auf Knopfdruck eine interaktive Mindmap aller Peptide nach Kategorien, Anwendungsgebiet und Molekulargewicht.
+        </p>
+
+        <button class="btn-secondary" style="width: 100%; border-color: #a855f7; color: #c084fc;" onclick="generateFeloMindmap()">
+          <i class="fa-solid fa-sitemap"></i> Felo Mindmap Aktualisieren
+        </button>
+      </div>
+
+      <!-- Quick Sequence Analyzer Card -->
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-dna"></i> KI Sequenz-Analysator
+        </div>
+        <div class="agent-input-group">
+          <label class="input-label">Aminosäure-Sequenz (1-Letter Code)</label>
+          <input type="text" id="analyze-seq-input" class="styled-input" placeholder="GEPPPGKPADDAGLV" value="GEPPPGKPADDAGLV">
+          <button class="btn-secondary" onclick="analyzeCurrentSequence()">
+            <i class="fa-solid fa-calculator"></i> Eigenschaften berechnen
+          </button>
+        </div>
+      </div>
+
+      <!-- Scraper & Felo Terminal Log Stream -->
+      <div class="terminal-card">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+          </div>
+          <div>Felo & Agent Console Stream</div>
+        </div>
+        <div class="terminal-body" id="terminal-log">
+          <div class="log-entry"><span class="log-time">[00:00:00]</span> <span class="log-type-info">[SYS]</span> Mistral & Felo AI Agent initialisiert.</div>
+          <div class="log-entry"><span class="log-time">[00:00:01]</span> <span class="log-type-success">[FELO]</span> Indikation & Dosierung Parser bereit.</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-panel">
+
+      <!-- Toolbar Card -->
+      <div class="card toolbar-card">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="search-input" class="styled-input" placeholder="Peptid-Name, Sequenz, Indikation oder Dosierung suchen..." oninput="filterTable()">
+        </div>
+
+        <div class="filter-actions">
+          <select id="category-filter" class="styled-select" onchange="filterTable()">
+            <option value="All">Alle Kategorien</option>
+            <option value="Tissue Repair & Healing">Tissue Repair & Healing</option>
+            <option value="GLP-1 / Metabolic">GLP-1 / Metabolic</option>
+            <option value="Longevity & Anti-Aging">Longevity & Anti-Aging</option>
+            <option value="Cognitive / Nootropic">Cognitive / Nootropic</option>
+            <option value="Immune Modulation">Immune Modulation</option>
+            <option value="Hormones">Hormones</option>
+            <option value="Cosmetic & Tissue">Cosmetic & Tissue</option>
+          </select>
+
+          <button class="btn-secondary" onclick="loadPeptides()">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+
+          <button class="btn-secondary" onclick="openMindmapModal()" title="Felo Mindmap Visualizer">
+            <i class="fa-solid fa-brain" style="color: #c084fc;"></i> Mindmap
+          </button>
+
+          <button class="btn-secondary" onclick="exportData('json')">
+            <i class="fa-solid fa-download"></i> JSON
+          </button>
+          
+          <button class="btn-secondary" onclick="exportData('csv')">
+            <i class="fa-solid fa-file-csv"></i> CSV
+          </button>
+
+          <button class="btn-secondary" onclick="exportData('fasta')">
+            <i class="fa-solid fa-file-code"></i> FASTA
+          </button>
+
+          <button class="btn-primary" onclick="openAddModal()">
+            <i class="fa-solid fa-plus"></i> Neuzugang
+          </button>
+        </div>
+      </div>
+
+      <!-- Peptide Database Table Card -->
+      <div class="table-container">
+        <table class="data-table" id="peptide-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Peptid Name</th>
+              <th>Sequenz</th>
+              <th>Anwendungsgebiet</th>
+              <th>Dosierung</th>
+              <th>MW (g/mol)</th>
+              <th>Kategorie</th>
+              <th>Aktionen</th>
+            </tr>
+          </thead>
+          <tbody id="peptide-table-body">
+            <!-- Dynamic Rows Filled by app.js -->
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Detail View Modal -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('detail-modal')">&times;</button>
+      
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h2 id="modal-pep-name" style="font-size: 24px; color: #fff;">BPC-157</h2>
+        <span id="modal-pep-id" class="category-tag">PEP-001</span>
+      </div>
+
+      <p id="modal-pep-synonyms" style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">Body Protection Compound 157, PL 14736</p>
+
+      <div class="input-label">Interaktiver Aminosäure-Visualisierer</div>
+      <div class="aa-visualizer" id="modal-aa-visualizer">
+        <!-- Amino acid colored chips generated dynamically -->
+      </div>
+
+      <!-- Highlighted Indication & Dosage Boxes -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+        <div style="background: rgba(255, 112, 0, 0.08); border: 1px solid rgba(255, 112, 0, 0.25); padding: 14px; border-radius: 10px;">
+          <div class="input-label" style="color: var(--brand-orange-light); margin-bottom: 6px;">
+            <i class="fa-solid fa-stethoscope"></i> Anwendungsgebiet / Indikation
+          </div>
+          <div id="modal-pep-indication" style="font-size: 14px; font-weight: 600; color: #fff;"></div>
+        </div>
+
+        <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.25); padding: 14px; border-radius: 10px;">
+          <div class="input-label" style="color: #67e8f9; margin-bottom: 6px;">
+            <i class="fa-solid fa-pills"></i> Dosierung & Verabreichung
+          </div>
+          <div id="modal-pep-dosage" style="font-size: 14px; font-weight: 600; color: #fff;"></div>
+        </div>
+      </div>
+
+      <div class="prop-grid">
+        <div class="prop-box">
+          <div class="prop-label">Molekulargewicht</div>
+          <div class="prop-val" id="modal-prop-mw">1419.56 Da</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label">Isoelektrischer Punkt (pI)</div>
+          <div class="prop-val" id="modal-prop-pi">3.80</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label">Netto-Ladung (pH 7.4)</div>
+          <div class="prop-val" id="modal-prop-charge">-2</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label">Halbwertszeit</div>
+          <div class="prop-val" id="modal-prop-halflife">~4 Stunden</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <div class="input-label">Bioaktivität & Wirkungsbeschreibung</div>
+        <div id="modal-pep-bio" style="background: rgba(255,255,255,0.03); padding: 14px; border-radius: 8px; border: 1px solid var(--border-subtle); color: #d0d0e0; font-size: 14px; line-height: 1.5;"></div>
+      </div>
+
+      <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-dim);">
+        <div>Quelle: <a id="modal-pep-source" href="#" target="_blank" style="color: var(--brand-orange-light);">PubChem / Felo AI</a></div>
+        <div id="modal-pep-scrapedat">Erfasst: 2026-08-07</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Felo Mindmap Modal -->
+  <div class="modal-overlay" id="mindmap-modal">
+    <div class="modal-card" style="max-width: 950px;">
+      <button class="modal-close" onclick="closeModal('mindmap-modal')">&times;</button>
+      <h2 style="font-size: 22px; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-brain" style="color: #c084fc;"></i> Felo Peptid Mindmap Visualisierer
+      </h2>
+      <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
+        Automatisch generierter Felo-Knotenbaum aller Peptid-Kategorien.
+      </p>
+
+      <div class="mindmap-canvas" id="mindmap-container">
+        <!-- Dynamic Mindmap Nodes -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Peptide Modal -->
+  <div class="modal-overlay" id="add-modal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('add-modal')">&times;</button>
+      <h2 style="font-size: 20px; color: #fff; margin-bottom: 20px;"><i class="fa-solid fa-plus" style="color: var(--brand-orange);"></i> Neuzugang Manuell Erfassen</h2>
+
+      <form id="add-peptide-form" onsubmit="handleManualAdd(event)" class="agent-input-group">
+        <div>
+          <label class="input-label">Peptid Name</label>
+          <input type="text" id="add-name" class="styled-input" placeholder="z.B. Retatrutide" required>
+        </div>
+
+        <div>
+          <label class="input-label">Aminosäure-Sequenz (1-Letter Code)</label>
+          <input type="text" id="add-sequence" class="styled-input" placeholder="z.B. GEPPPGKPADDAGLV" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="input-label">Anwendungsgebiet / Indikation</label>
+            <input type="text" id="add-indication" class="styled-input" placeholder="z.B. Wundheilung, Sehnenrep." required>
+          </div>
+          <div>
+            <label class="input-label">Dosierung & Verabreichung</label>
+            <input type="text" id="add-dosage" class="styled-input" placeholder="z.B. 250 mcg täglich s.c." required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="input-label">Kategorie</label>
+            <select id="add-category" class="styled-select">
+              <option value="Tissue Repair & Healing">Tissue Repair & Healing</option>
+              <option value="GLP-1 / Metabolic">GLP-1 / Metabolic</option>
+              <option value="Longevity & Anti-Aging">Longevity & Anti-Aging</option>
+              <option value="Cognitive / Nootropic">Cognitive / Nootropic</option>
+              <option value="Immune Modulation">Immune Modulation</option>
+              <option value="Hormones">Hormones</option>
+              <option value="Cosmetic & Tissue">Cosmetic & Tissue</option>
+            </select>
+          </div>
+          <div>
+            <label class="input-label">Summenformel (Optional)</label>
+            <input type="text" id="add-formula" class="styled-input" placeholder="C62H98N16O22">
+          </div>
+        </div>
+
+        <div>
+          <label class="input-label">Bioaktivität / Wirkungsbeschreibung</label>
+          <textarea id="add-bio" class="styled-textarea" placeholder="Beschreibung der biological activity..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 10px;">
+          <i class="fa-solid fa-floppy-disk"></i> Peptid in Datenbank Speichern
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    Mistral & Felo AI Peptide Agent System &bull; Enterprise Obsidian, Cyan & Flame Orange Architecture
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
